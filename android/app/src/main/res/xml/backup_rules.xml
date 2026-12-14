@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- klucze API są szyfrowane kluczem z Keystore, którego nie da się przenieść — nie kopiujemy ich -->
+    <exclude domain="sharedpref" path="ai_keys.xml" />
+</full-backup-content>

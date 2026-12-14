@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuźnia Formy — trening, MMA i kuchnia z Twoim trenerem</title>
+<meta name="description" content="Plan treningowy na 4 tygodnie (siłownia, dom, kalistenika lub MMA), jadłospis na 28 dni z przepisami i Twój własny trener stworzony w kreatorze.">
+<meta name="theme-color" content="#F2EEE6">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<script>
+/* pierwsze uruchomienie: najpierw kreator trenera */
+(function(){try{if(!localStorage.getItem("kf.trainer")&&!/[?&]nokreator\b/.test(location.search)){location.replace("kreator.html");}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/assistant.css">
+<link rel="stylesheet" href="css/arena.css">
+<style>
+#splash{position:fixed;inset:0;z-index:200;background:#F2EEE6;overflow:hidden;color:#121417;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 10px 30px rgba(255,77,31,.35);opacity:0;transform:scale(.85);animation:sp-in .5s cubic-bezier(.2,.8,.3,1) .05s forwards}
+#splash h1{margin:0;font:800 clamp(2.6rem,13vw,3.6rem)/1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em;opacity:0;animation:sp-in .5s ease .3s forwards}
+#splash h1 i{font-style:normal;color:#FF4D1F}
+#splash p{margin:0;color:#5B5F66;font:600 .9rem Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:0;animation:sp-in .5s ease .5s forwards}
+#splash small{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);color:#8A8F98;font:500 .78rem Inter,sans-serif}
+@keyframes sp-in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div id="splash" role="img" aria-label="Kuźnia Formy">
+  <img src="img/icon-192.png" alt="">
+  <h1>Kuźnia <i>Formy</i></h1><p>Trening · MMA · Kuchnia</p>
+  <small>Dotknij, aby pominąć</small>
+</div>
+<script>
+(function(){var el=document.getElementById("splash"),seen=false;try{seen=sessionStorage.getItem("kf-splash")==="1";sessionStorage.setItem("kf-splash","1");}catch(e){}
+if(seen||/[?&]nosplash\b/.test(location.search)){el.parentNode.removeChild(el);return;}
+var done=false;function end(fast){if(done)return;done=true;el.classList.add("out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},fast?250:470);}
+el.addEventListener("click",function(){end(true);});setTimeout(end,1800);})();
+</script>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Nawigacja">
+    <a class="brand" href="#dzis">
+      <span class="brand-mark" aria-hidden="true"><img src="img/favicon.svg" alt="" width="32" height="32"></span>
+      <span class="brand-text">Kuźnia <i>Formy</i><small>trening · MMA · kuchnia</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Główne sekcje">
+      <a href="#dzis" data-view="dzis"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2L12 3.5l9 7.7V21h-6.2v-6h-5.6v6H3z"/></svg><span>Dziś</span></a>
+      <a href="#trening" data-view="trening"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5h2v5H2zM5 7h3v10H5zM16 7h3v10h-3zM20 9.5h2v5h-2zM8 11h8v2H8z"/></svg><span>Trening</span></a>
+      <a href="#mma" data-view="mma"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8.5A3.5 3.5 0 0119 7v5.5a5 5 0 01-5 5H13V21H7.5v-4.2A4.8 4.8 0 015 12.6V5.5a2 2 0 012-2zm1 3v3.5h9V7a1 1 0 00-1-1H8.5a.5.5 0 00-.5.5z"/></svg><span>MMA</span></a>
+      <a href="#zywienie" data-view="zywienie"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h1.6v7.2a2 2 0 001.2-1.8V2h1.6v5.4A3.6 3.6 0 019 11v11H7V11a3.6 3.6 0 01-2.4-3.6V2h1.6v5.4A2 2 0 007 9.2zM17.5 2C19.4 3.4 20 6 20 9v4h-2v9h-2V2.4z"/></svg><span>Kuchnia</span></a>
+      <a href="#trener" data-view="trener"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 015.5 2h13A2.5 2.5 0 0121 4.5v10a2.5 2.5 0 01-2.5 2.5H10l-5 4.5V17h.5A2.5 2.5 0 013 14.5z"/></svg><span>Trener</span></a>
+    </nav>
+    <p class="sidebar-note">Plan na 4 tygodnie, MMA, jadłospis z przepisami i Twój własny trener.</p>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div id="app" aria-live="polite"></div>
+  </main>
+</div>
+<noscript><p class="noscript">Ta strona potrzebuje włączonego JavaScriptu, aby pokazać plan.</p></noscript>
+<script src="js/data.js"></script>
+<script src="js/ex.js"></script>
+<script src="js/mma2.js"></script>
+<script src="js/build.js"></script>
+<script src="js/videos.js"></script>
+<script src="js/voicelines.js"></script>
+<script src="js/kf-manifest.js"></script>
+<script src="js/kf-char.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/assistant.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

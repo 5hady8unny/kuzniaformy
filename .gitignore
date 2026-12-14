@@ -1,0 +1,10 @@
+*.jks
+*.keystore
+*.p12
+keystore.properties
+*.apk
+android/app/build/
+android/.gradle/
+android/app/src/main/assets/
+local.properties
+.DS_Store

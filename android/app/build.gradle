@@ -1,0 +1,39 @@
+plugins { id "com.android.application" }
+
+def ksPropsFile = file("/workspace/newapp/keys/keystore.properties")
+def ksProps = new Properties()
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace "pl.kuzniaformy.app"
+    compileSdk 34
+    defaultConfig {
+        applicationId "pl.kuzniaformy.app"
+        minSdk 24
+        targetSdk 34
+        versionCode ((project.findProperty("apkVersionCode") ?: "1") as int)
+        versionName (project.findProperty("apkVersionName") ?: "1.0.0")
+    }
+    signingConfigs {
+        release {
+            storeFile file(ksProps["storeFile"] ?: "missing.jks")
+            storePassword ksProps["storePassword"]
+            keyAlias ksProps["keyAlias"]
+            keyPassword ksProps["keyPassword"]
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress += ["mp4", "jpg", "png", "webp", "woff2", "ogg"] }
+}
+
+dependencies {
+    implementation "androidx.core:core-splashscreen:1.0.1"
+}
