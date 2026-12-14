@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kreator trenera · Kuźnia Formy</title>
+<meta name="theme-color" content="#F2EEE6">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kuźnia Formy">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-32.png">
+<link rel="apple-touch-startup-image" href="img/startup/375x667@2.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/startup/375x812@3.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/startup/390x844@3.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/startup/393x852@3.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/startup/414x896@2.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="img/startup/430x932@3.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<style>
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-ExtraBold.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"Inter";src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900}
+:root{--cream:#F2EEE6;--card:#FFFFFF;--ink:#121417;--ink2:#5B5F66;--line:#E2DCD0;--or:#FF4D1F;--co:#1F3BFF;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.stage,header,h1,.row,.tabs,.bar{flex:0 0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+.brand b{font:800 22px/1 "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase}
+.brand b i{font-style:normal;color:var(--or)}
+.step{font:700 13px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--ink2);background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+h1{font:800 30px/1 "Barlow Condensed";text-transform:uppercase;margin:4px 16px 8px}
+h1 span{color:var(--co)}
+.stage{margin:0 12px;background:linear-gradient(180deg,#fff 0%,#F7F3EC 70%,#EDE6DA 100%);border-radius:24px;position:relative;overflow:hidden;border:1px solid var(--line);height:400px}
+.stage canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:auto}
+.hd-r{display:flex;align-items:center;gap:8px}
+.back{border:0;background:#fff;border:1px solid var(--line);border-radius:12px;width:36px;height:36px;display:grid;place-items:center}.back svg{width:20px;height:20px;fill:var(--ink)}
+.intro{margin:-2px 16px 8px;font:500 13px/1.35 Inter;color:var(--ink2)}
+@media (max-height:700px){.stage{height:330px}h1{font-size:26px}}
+.stage .stripe{position:absolute;left:0;right:0;bottom:0;height:64px;background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(18,20,23,.04) 38px 40px)}
+.badge{position:absolute;left:12px;top:12px;background:var(--ink);color:#fff;border-radius:12px;padding:6px 10px;font:700 15px "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase}
+.badge small{display:block;font:500 10px Inter;color:#C9CCD2;letter-spacing:0;text-transform:none}
+.bubble{position:absolute;right:10px;top:14px;max-width:170px;background:var(--co);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 11px;font:600 12.5px/1.3 Inter;opacity:0;transform:translateY(6px);transition:.25s}
+.bubble.on{opacity:1;transform:none}
+.side{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.side button{width:40px;height:40px;border-radius:14px;border:0;background:#fff;box-shadow:0 1px 0 var(--line);display:grid;place-items:center}
+.side button.on{background:var(--ink)} .side button.on svg{fill:#fff}
+.side svg{width:22px;height:22px;fill:var(--ink)}
+.row{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:600 12.5px Inter;color:var(--ink);display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.mood.on{background:var(--or);border-color:var(--or)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:8px 0 7px;border-radius:16px;border:0;background:transparent;font:700 13px "Barlow Condensed";letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}
+.tab svg{width:24px;height:24px;fill:var(--ink2)}
+.tab.on{background:var(--co);color:#fff} .tab.on svg{fill:#fff}
+.panel{margin:10px 12px 0;background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:12px 12px 14px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}.panel::-webkit-scrollbar{display:none}
+.lbl{font:700 14px "Barlow Condensed";text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);margin:6px 2px 7px;display:flex;justify-content:space-between}
+.seg{display:flex;background:var(--cream);border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 4px;font:600 13px Inter;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 2.5px var(--or)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th{border:0;background:var(--cream);border-radius:14px;padding:4px 2px 6px;font:600 10.5px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.th canvas{width:100%;aspect-ratio:1;border-radius:11px;background:#E9E3D8}
+.th.on{background:var(--ink);color:#fff}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #F0EBE2;font:600 13.5px Inter}
+.tog:last-child{border-bottom:0}
+.sw-t{width:44px;height:26px;border-radius:99px;background:#DCD5C9;position:relative;border:0}
+.sw-t::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw-t.on{background:var(--or)} .sw-t.on::after{left:21px}
+.tog .l{display:flex;align-items:center;gap:10px}
+.tog canvas{width:40px;height:40px;border-radius:10px;background:#E9E3D8}
+.pers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pers button{border:0;background:var(--cream);border-radius:16px;padding:10px;text-align:left;font:500 11.5px/1.3 Inter;color:var(--ink2)}
+.pers button b{display:block;font:800 18px "Barlow Condensed";text-transform:uppercase;color:var(--ink)}
+.pers button.on{background:var(--ink);color:#C9CCD2} .pers button.on b{color:#fff}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 14px Inter;background:var(--cream)}
+input[type=range]{width:100%;accent-color:var(--or)}
+.play{margin-top:10px;width:100%;border:0;border-radius:14px;background:var(--co);color:#fff;padding:12px;font:800 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.play svg{width:20px;height:20px;fill:#fff}
+.note{font:500 12px Inter;color:var(--ink2);padding:6px 2px}
+.bar{display:flex;gap:10px;padding:12px;background:linear-gradient(180deg,rgba(242,238,230,0),var(--cream) 30%)}
+.bar button{flex:1;height:52px;border-radius:16px;font:800 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bar svg{width:22px;height:22px}
+#rnd{background:#fff;border:2px solid var(--ink);color:var(--ink)} #rnd svg{fill:var(--ink)}
+#save{background:var(--or);border:0;color:#fff} #save svg{fill:#fff}
+.toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;font:600 13px Inter;opacity:0;transition:.3s;display:flex;gap:8px;align-items:center;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;fill:var(--or)}
+.flash{animation:fl .5s}
+@keyframes fl{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:none}}
+</style></head>
+<body>
+<div class="app">
+<header><div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#FF4D1F"/><path d="M12 22h36c0 6-5 9-11 9h-3v7h6l4 8H20l4-8h6v-7h-6c-7 0-12-4-12-9z" fill="#121417"/><path d="M45 12l2 6M51 15l-4 4M53 22h-5" stroke="#F2EEE6" stroke-width="3" stroke-linecap="round"/></svg><b>Kuźnia <i>Formy</i></b></div><div class="hd-r"><div class="step" id="step">Trener</div><button class="back" id="back" aria-label="Wróć"><svg viewBox="0 0 24 24"><path d="M15.5 4.5L8 12l7.5 7.5-1.8 1.8L4.4 12l9.3-9.3z"/></svg></button></div></header>
+<h1 id="h1">Stwórz swojego <span>trenera</span></h1>
+<p class="intro" id="intro">To on (albo ona) poprowadzi Cię przez treningi, kuchnię i MMA. Wszystko możesz później zmienić.</p>
+<div class="stage" id="stage"><div class="stripe"></div><canvas id="cv" width="450" height="830" aria-label="Podgląd trenera"></canvas>
+<div class="badge" id="badge">Trener<small>Kumpel · Zmotywowany</small></div>
+<div class="bubble" id="bubble"></div>
+<div class="side">
+<button id="p-idle" title="Stoi"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.6"/><path d="M8 8h8l-1 7h-1.5l-.5 7h-2l-.5-7H9z"/></svg></button>
+<button id="p-wave" title="Macha"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.6"/><path d="M4 2l3.5 7.5L9 8h6l-1 7h-1.5l-.5 7h-2l-.5-7H8.5L8 11.5 5.8 10 2.3 2.9z"/></svg></button>
+<button id="p-flex" title="Pręży"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.6"/><path d="M2 5h3l1 3h3l.5 1h5L15 8h3l1-3h3l-1 5-4 2-1 3h-1.5l-.5 7h-2l-.5-7H9l-1-3-4-2z"/></svg></button>
+</div></div>
+<div class="row" id="moods"></div>
+<div class="tabs" id="tabs"></div>
+<div class="panel" id="panel"></div>
+<div class="bar"><button id="rnd"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm2.5 3A1.5 1.5 0 106 7.5 1.5 1.5 0 007.5 6zm9 0A1.5 1.5 0 1015 7.5 1.5 1.5 0 0016.5 6zM12 10.5a1.5 1.5 0 101.5 1.5 1.5 1.5 0 00-1.5-1.5zM7.5 15A1.5 1.5 0 106 16.5 1.5 1.5 0 007.5 15zm9 0a1.5 1.5 0 101.5 1.5 1.5 1.5 0 00-1.5-1.5z"/></svg>Losuj</button><button id="save"><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm2 2v5h9V5zm5 9a3 3 0 100 6 3 3 0 000-6z"/></svg><span>Zapisz</span></button></div>
+</div>
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.5 14.5L6 12l1.6-1.6 2.9 2.9 6-6L18 8.9z"/></svg><span></span></div>
+<script src="js/kf-manifest.js"></script>
+<script src="js/kf-char.js"></script>
+<script src="js/kreator.js"></script>
+<script src="js/web.js"></script>
+</body></html>
