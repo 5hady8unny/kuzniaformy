@@ -47,7 +47,7 @@ function renderTabs(){ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="ta
 function renderMoods(){ $('#moods').innerHTML=MOODS.map(([k,n])=>`<button class="chip mood ${S.mood===k?'on':''}" data-m="${k}">${n}</button>`).join('');
  document.querySelectorAll('.chip.mood').forEach(b=>b.onclick=()=>{S.mood=b.dataset.m; if(['motivated','happy','laugh'].includes(S.mood))hop(); renderMoods(); badge();}); }
 function poses(){['idle','wave','flex'].forEach(p=>{$('#p-'+p).classList.toggle('on',S.pose===p); $('#p-'+p).onclick=()=>{S.pose=p; preload(); poses(); renderPanel();};});}
-function badge(){ $('#badge').innerHTML=`${esc(S.name||'Trener')}<small>${PERS[S.pers][0]} · ${MOODS.find(m=>m[0]===S.mood)[1]}</small>`; }
+function badge(){ $('#badge').innerHTML=`<span class="bn">${esc(S.name||'Trener')}</span><svg class="bp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><small>${PERS[S.pers][0]} · ${MOODS.find(m=>m[0]===S.mood)[1]}</small>`; }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function seg(id,opts,val){return `<div class="seg" id="${id}">${opts.map(([k,n])=>`<button data-v="${k}" class="${val===k?'on':''}">${n}</button>`).join('')}</div>`}
 function sw(id,cols,val){return `<div class="sw" id="${id}">${cols.map(c=>`<button data-v="${c}" style="background:${c}" class="${val===c?'on':''}"></button>`).join('')}</div>`}
@@ -62,9 +62,21 @@ let pend=[];
 function later(fn){pend.push(fn);}
 function flushThumbs(){ const keep=[]; for(const fn of pend){ if(fn()===false) keep.push(fn);} pend=keep; }
 setInterval(()=>{ if(pend.length) flushThumbs(); },250);
+// 1.0.2: pole „Imię trenera” na górze zakładki CIAŁO (i nadal w zakładce Charakter) — oba zsynchronizowane
+const PENCIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+const nameField=(id)=>`<div class="lbl">Imię trenera</div><div class="nmw">${PENCIL}<input type="text" id="${id}" class="nm-in" maxlength="16" value="${esc(S.name)}" placeholder="Wpisz imię" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Imię trenera"></div>`;
+function bindName(){ document.querySelectorAll('.nm-in').forEach(inp=>{
+  inp.oninput=e=>{ S.name=e.target.value; S.nameAuto=false; badge(); document.querySelectorAll('.nm-in').forEach(o=>{ if(o!==e.target) o.value=S.name; }); };
+  inp.onblur=e=>{ const v=e.target.value.trim(); if(v!==S.name){ S.name=v; } if(!v){ /* puste — przy zapisie „Trener” */ } document.querySelectorAll('.nm-in').forEach(o=>{ o.value=S.name; }); badge(); };
+  inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } };
+  inp.onfocus=()=>{ setTimeout(()=>{ try{ inp.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ inp.scrollIntoView(); } },350); };
+});}
+function editName(){ if(tab!=='cialo'&&tab!=='charakter'){ tab='cialo'; renderTabs(); renderPanel(); } const inp=$('#nm')||$('#nm2'); if(!inp) return;
+  inp.scrollIntoView({block:'center'}); try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); } inp.select&&inp.select(); }
+$('#badge').onclick=editName; $('#badge').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); editName(); } };
 function renderPanel(){ const P=$('#panel'); pend=[]; let h='';
- if(tab==='cialo'){ h+=`<div class="lbl">Płeć</div>`+seg('sex',[['m','Mężczyzna'],['f','Kobieta']],S.sex)+`<div class="lbl">Budowa ciała</div>`+seg('build',BUILDS[S.sex],S.build)+`<div class="lbl">Kolor skóry <span>jasne · ciemne</span></div>`+skinSw();
-   P.innerHTML=h; bindSeg('sex',setSex); bindSeg('build',v=>{S.build=v; preload();});
+ if(tab==='cialo'){ h+=nameField('nm')+`<div class="lbl">Płeć</div>`+seg('sex',[['m','Mężczyzna'],['f','Kobieta']],S.sex)+`<div class="lbl">Budowa ciała</div>`+seg('build',BUILDS[S.sex],S.build)+`<div class="lbl">Kolor skóry <span>jasne · ciemne</span></div>`+skinSw();
+   P.innerHTML=h; bindName(); bindSeg('sex',setSex); bindSeg('build',v=>{S.build=v; preload();});
    document.querySelectorAll('#skin button').forEach(b=>b.onclick=()=>{S.skin=b.dataset.g; S.tone=+b.dataset.i; preload(); renderPanel();}); }
  else if(tab==='twarz'){ h+=`<div class="lbl">Kształt twarzy</div><div class="grid" id="faces">${[1,2].map(n=>`<button class="th ${S.face===S.sex+n?'on':''}" data-v="${S.sex+n}"><canvas width="120" height="120"></canvas>${n===1?'Owalna':'Kanciasta'}</button>`).join('')}</div>`
    +`<div class="lbl">Kolor oczu</div>`+sw('eyes',EYES,S.eyes)+`<div class="lbl">Brwi</div>`+seg('brows',[['thin','Cienkie'],['normal','Normalne'],['thick','Grube']],S.brows);
@@ -97,8 +109,8 @@ function renderPanel(){ const P=$('#panel'); pend=[]; let h='';
    P.innerHTML=h; bindSeg('voice',v=>{const o=VOICES.find(x=>x[0]===v); S.voice=v; S.pitch=o[2]; S.rate=o[3];});
    $('#pitch').oninput=e=>{S.pitch=+e.target.value; e.target.previousElementSibling.querySelector('span').textContent=S.pitch.toFixed(2)}; $('#rate').oninput=e=>{S.rate=+e.target.value; e.target.previousElementSibling.querySelector('span').textContent=S.rate.toFixed(2)};
    $('#say').onclick=()=>say(PERS[S.pers][2]); }
- else if(tab==='charakter'){ h+=`<div class="lbl">Imię trenera</div><input type="text" id="nm" maxlength="16" value="${esc(S.name)}"><div class="lbl">Charakter</div><div class="pers">${Object.entries(PERS).map(([k,p])=>`<button data-v="${k}" class="${S.pers===k?'on':''}"><b>${p[0]}</b>${p[1]}</button>`).join('')}</div>`;
-   P.innerHTML=h; $('#nm').oninput=e=>{S.name=e.target.value; badge();};
+ else if(tab==='charakter'){ h+=`${nameField('nm2')}<div class="lbl">Charakter</div><div class="pers">${Object.entries(PERS).map(([k,p])=>`<button data-v="${k}" class="${S.pers===k?'on':''}"><b>${p[0]}</b>${p[1]}</button>`).join('')}</div>`;
+   P.innerHTML=h; bindName();
    document.querySelectorAll('.pers button').forEach(b=>b.onclick=()=>{S.pers=b.dataset.v; S.mood=PERS[S.pers][3]; renderMoods(); badge(); renderPanel(); say(PERS[S.pers][2]);}); }
  flushThumbs();
 }
@@ -110,15 +122,15 @@ function randomize(quiet){ const sex=pick(['m','f']); S.sex=sex; S.build=pick(BU
  S.eyes=pick(EYES); S.brows=pick(['thin','normal','thick']); S.haircol=pick(HAIRC); S.browcol=null; S.hair=pick([...HAIR[sex],...HAIR[sex],null]); S.beard=sex==='m'?pick([...BEARD.map(b=>b[0]),null,null]):null;
  S.tattoos=['sleeve','forearm','chest','thigh'].filter(()=>Math.random()<.35); S.ink=pick(INK); S.top=pick(['none','tank']); S.topcol=pick(CLOTH); S.bottom=pick(['briefs','fightshorts']); S.bottomcol=pick(CLOTH);
  S.hands=pick(['none','gloves','wraps']); S.handcol=pick(CLOTH); S.feet=pick(['none','sneakers','boots']); S.feetcol=pick(CLOTH); S.headband=Math.random()<.25?pick(CLOTH):null; S.earrings=Math.random()<.25;
- S.mood=pick(MOODS)[0]; S.pers=pick(Object.keys(PERS)); S.name=pick(sex==='m'?['Bartek','Kuba','Marek','Tomek','Szymon','Kacper','Igor','Bruno']:['Ola','Zosia','Iga','Nina','Maja','Kinga','Lena','Wera']);
+ S.mood=pick(MOODS)[0]; S.pers=pick(Object.keys(PERS)); if(S.nameAuto!==false){ S.name=pick(sex==='m'?['Bartek','Kuba','Marek','Tomek','Szymon','Kacper','Igor','Bruno']:['Ola','Zosia','Iga','Nina','Maja','Kinga','Lena','Wera']); S.nameAuto=true; }
  if(quiet===true){preload(); return;} preload(); hop(); renderMoods(); badge(); renderPanel(); $('#stage').classList.remove('flash'); void $('#stage').offsetWidth; $('#stage').classList.add('flash'); }
 function toast(t){const e=$('#toast'); e.querySelector('span').textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),1800);}
 $('#rnd').onclick=()=>randomize();
 $('#save').onclick=saveAndGo;
 const Q=new URLSearchParams(location.search), FIRST=!KFC.load();
-{const sv=KFC.load(); if(sv) Object.assign(S,sv); else if(Q.get('seed')!=='0') randomizeQuiet();}
+{const sv=KFC.load(); if(sv){ Object.assign(S,sv); if(typeof sv.nameAuto!=='boolean') S.nameAuto=false; } else if(Q.get('seed')!=='0') randomizeQuiet();}
 function randomizeQuiet(){ const m=Math.random; randomize(true); }
-function saveAndGo(){ S.mood=PERS[S.pers][3]; KFC.save(Object.assign({},S,{pose:'idle'})); try{const b=window.AndroidBridge; if(b&&b.setVoice) b.setVoice(KFC.voiceId(S),S.pitch,S.rate,S.name||'Trener',S.pers,S.sex);}catch(e){}
+function saveAndGo(){ S.name=(S.name||'').trim().slice(0,16)||'Trener'; S.mood=PERS[S.pers][3]; KFC.save(Object.assign({},S,{pose:'idle'})); try{const b=window.AndroidBridge; if(b&&b.setVoice) b.setVoice(KFC.voiceId(S),S.pitch,S.rate,S.name||'Trener',S.pers,S.sex);}catch(e){}
   hop(); say(`Gotowe! Jestem ${S.name}. Zaczynamy?`); toast(`Zapisano trenera: ${S.name}`); setTimeout(()=>{ location.href='index.html'+(FIRST?'#dzis':(Q.get('back')||'#trener')); },1200); }
 $('#back').onclick=()=>{ if(FIRST){ toast('Najpierw zapisz swojego trenera'); return;} location.href='index.html'+(Q.get('back')||'#trener'); };
 $('#intro').hidden=!FIRST;
